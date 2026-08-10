@@ -11,6 +11,7 @@ const TARGET_DRIVE_FOLDER_NAME = 'Knevel_lab_website';
 function createKnevelWebsiteActivityForm() {
   const members = [
     ['rachel_knevel', 'Rachel Knevel'],
+    ['tjardo_maarseveen', 'Tjardo Maarseveen'],
     ['nils_steinz', 'Nils Steinz'],
     ['ling_qing', 'Ling Qing'],
     ['floor_dijkstra_zegers', 'Floor Dijkstra Zegers'],
