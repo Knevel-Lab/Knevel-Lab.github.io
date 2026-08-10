@@ -5,6 +5,9 @@
  * own the form and response sheet. Publication submissions use only PubMed ID
  * or DOI; metadata is completed by the GitHub Actions importer.
  */
+const TARGET_DRIVE_FOLDER_ID = '';
+const TARGET_DRIVE_FOLDER_NAME = 'Knevel_lab_website';
+
 function createKnevelWebsiteActivityForm() {
   const members = [
     ['rachel_knevel', 'Rachel Knevel'],
@@ -24,8 +27,11 @@ function createKnevelWebsiteActivityForm() {
   ];
   const memberChoices = members.map(([id, name]) => `${id} = ${name}`);
 
+  const targetFolder = getTargetDriveFolder_();
   const sheet = SpreadsheetApp.create('Knevel Lab website activity submissions');
   const form = FormApp.create('Knevel Lab website activity submission');
+  moveFileToFolder_(sheet.getId(), targetFolder);
+  moveFileToFolder_(form.getId(), targetFolder);
   form.setDescription('Submit publications, talks, outreach, awards, applications, and projects for the Knevel Lab website. For publications, enter only PubMed ID or DOI; metadata is filled later from PubMed.');
   form.setCollectEmail(true);
   form.setDestination(FormApp.DestinationType.SPREADSHEET, sheet.getId());
@@ -58,7 +64,26 @@ function createKnevelWebsiteActivityForm() {
   Logger.log('Form edit URL: ' + form.getEditUrl());
   Logger.log('Form public URL: ' + form.getPublishedUrl());
   Logger.log('Response Sheet URL: ' + sheet.getUrl());
+  Logger.log('Drive folder URL: ' + targetFolder.getUrl());
   Logger.log('Manual file upload setup: in the Google Form editor, change the image question type from Paragraph to File upload if local PC uploads are needed. Keep the exact title image, allow 1 file, and restrict file type to image.');
+}
+
+function getTargetDriveFolder_() {
+  if (TARGET_DRIVE_FOLDER_ID) {
+    return DriveApp.getFolderById(TARGET_DRIVE_FOLDER_ID);
+  }
+
+  const folders = DriveApp.getFoldersByName(TARGET_DRIVE_FOLDER_NAME);
+  if (folders.hasNext()) {
+    return folders.next();
+  }
+
+  return DriveApp.createFolder(TARGET_DRIVE_FOLDER_NAME);
+}
+
+function moveFileToFolder_(fileId, folder) {
+  const file = DriveApp.getFileById(fileId);
+  file.moveTo(folder);
 }
 
 function addPublicationSection_(form) {
