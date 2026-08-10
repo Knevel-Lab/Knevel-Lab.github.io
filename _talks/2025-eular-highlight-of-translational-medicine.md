@@ -1,11 +1,10 @@
 ---
 title: "EULAR highlight of translational medicine"
 collection: talks
-type: "Invited presentation"
+type: "Invited presentation by Rachel Knevel"
 permalink: "/talks/2025-eular-highlight-of-translational-medicine"
 venue: "European Rheumatology conference (EULAR)"
-date: 2025-01-01
-date_display: "2025"
+date: 2025-06-11
 ---
 
 [More information here](https://karger.com/DocumentLibrary/EULAR-congress-25-highlights.pdf)
