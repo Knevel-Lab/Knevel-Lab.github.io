@@ -36,7 +36,7 @@ author:
   impactstory      : # URL
   orcid            : "https://orcid.org/0000-0002-7494-3023"
   semantic         : # URL
-  pubmed           : "https://pubmed.ncbi.nlm.nih.gov/?term=Knevel+R+&sort=pubdate"
+  pubmed           : "https://pubmed.ncbi.nlm.nih.gov/?term=%28Knevel+R%5BAuthor%5D%29+NOT+%28%28oral%5BAll+Fields%5D%29+OR+%28dental%5BAll+Fields%5D%29%29&sort=pubdate"
   researchgate     : # URL
   scopus           : # URL
 
@@ -184,6 +184,8 @@ exclude:
   - README
   - tmp
   - vendor
+  # The archived Group page shares the live permalink.
+  - markdown_generator/hardcoded_backup/_pages/group.html
 keep_files:
   - .git
   - .svn
