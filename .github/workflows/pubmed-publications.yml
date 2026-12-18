@@ -60,7 +60,7 @@ jobs:
             fi
             branch="pubmed-update/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             git push origin "HEAD:refs/heads/$branch"
-            gh pr create --base master --head "$branch" --title 'Add new verified PubMed publications' --body 'Automated PubMed author and duplicate checks passed. See the workflow comparison report.' 
+            gh pr create --base master --head "$branch" --title 'Add new verified PubMed publications' --body 'Automated PubMed author and duplicate checks passed. See the workflow comparison report.'
           fi
       - name: Request Pages build when the publication branch is ahead
         env:
