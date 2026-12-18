@@ -1,0 +1,66 @@
+name: Update PubMed publications
+
+on:
+  schedule:
+    - cron: '17 8 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/pubmed-publications.yml'
+      - 'markdown_generator/check_pubmed.py'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: pubmed-publications
+  cancel-in-progress: false
+
+jobs:
+  update-publications:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and append verified publications
+        run: python markdown_generator/check_pubmed.py --output-dir "$RUNNER_TEMP/pubmed-report" --apply
+      - name: Save comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pubmed-comparison
+          path: ${{ runner.temp }}/pubmed-report/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Commit new publications
+        run: |
+          set -euo pipefail
+          git add -- _publications/
+          if git diff --cached --quiet; then
+            echo 'No new verified publications.'
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Add new verified PubMed publications'
+            git push origin HEAD:master
+          fi
+      - name: Request Pages build when the publication branch is ahead
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit, .status] | join(" ")')
+          if [[ "$latest" != "$head built" && "$latest" != "$head building" && "$latest" != "$head queued" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          else
+            echo "Pages build is current or in progress: $latest"
+          fi
